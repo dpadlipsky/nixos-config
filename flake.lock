@@ -151,11 +151,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796777547,
-        "narHash": "sha256-Q7PjlfqJESXWGccJm6hZoTeEoe0sW3CqJ23BuabdTLc=",
+        "lastModified": 1796879640,
+        "narHash": "sha256-nVd3QZyKGpQFpuzy3JBEplyWyTYQoahWVvsjenoN0Ug=",
         "ref": "main",
-        "rev": "0b6b26453279e2cc9d39e00efdb9279c421aaddc",
-        "revCount": 60,
+        "rev": "270328d9103545db4d71977280e87c3b6a5dfb42",
+        "revCount": 63,
         "type": "git",
         "url": "ssh://git@github.com/dpadlipsky/photo-uploader.git"
       },
