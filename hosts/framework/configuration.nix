@@ -145,6 +145,15 @@
 
   programs.steam.enable = true;
   programs.gphoto2.enable = true;
+  # Run AppImages (e.g. ~/AppImages/hueforge.appimage) directly. HueForge's
+  # bundled Qt needs libxcb-cursor to start under XWayland.
+  programs.appimage = {
+    enable = true;
+    binfmt = true;
+    package = pkgs.appimage-run.override {
+      extraPkgs = pkgs: [ pkgs.xcb-util-cursor ];
+    };
+  };
   virtualisation.docker.enable = true;
 
   services.fwupd.enable = true;
