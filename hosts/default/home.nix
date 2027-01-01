@@ -72,6 +72,7 @@ in
       inherit (unstable) appimageTools;
       codex = codexLatest;
     })
+    (pkgs.callPackage ../../packages/updaters { })
   ];
 
   home.file = {

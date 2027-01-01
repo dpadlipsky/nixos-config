@@ -21,6 +21,16 @@ work=$tmpdir/nixos-config
 base_rev=$(git rev-parse "origin/$base")
 git worktree add --quiet -b "$branch" "$work" "$base_rev"
 
+# The merged bumps land on every host that runs `update`, so verify them all.
+hosts=(framework default)
+build_hosts() {
+  local targets=() host
+  for host in "${hosts[@]}"; do
+    targets+=("$work#nixosConfigurations.$host.config.system.build.toplevel")
+  done
+  nix build --no-link "${targets[@]}"
+}
+
 pids=()
 uworks=()
 cleanup_updaters() {
@@ -89,8 +99,8 @@ done
 cd "$work"
 if [ "${#picked_revs[@]}" -gt 0 ]; then
   git cherry-pick --quiet "${picked_revs[@]}" >/dev/null
-  echo "==> Building nixosConfigurations.framework"
-  if ! nix build --no-link "$work#nixosConfigurations.framework.config.system.build.toplevel"; then
+  echo "==> Building nixosConfigurations for: ${hosts[*]}"
+  if ! build_hosts; then
     if [ "${#picked_revs[@]}" -eq 1 ]; then
       failed+=("${picked_updaters[0]}")
       git reset --quiet --hard "$base_rev"
@@ -101,7 +111,7 @@ if [ "${#picked_revs[@]}" -gt 0 ]; then
         echo "==> Checking ${picked_updaters[$i]}"
         prev=$(git rev-parse HEAD)
         git cherry-pick --quiet "${picked_revs[$i]}" >/dev/null
-        if ! nix build --no-link "$work#nixosConfigurations.framework.config.system.build.toplevel"; then
+        if ! build_hosts; then
           git reset --quiet --hard "$prev"
           failed+=("${picked_updaters[$i]}")
         fi
@@ -115,7 +125,7 @@ if [ -n "$bumps" ]; then
   echo "==> Opening PR"
   git push --quiet -u origin "$branch"
   pr=$(gh pr create --base "$base" --head "$branch" --title "Update packages ($(date +%F))" \
-    --body "$bumps"$'\n\n'"Verified \`nixosConfigurations.framework\` builds.")
+    --body "$bumps"$'\n\n'"Verified nixosConfigurations build for: ${hosts[*]}.")
   gh pr merge "$pr" --merge
   echo "Merged $pr"
 fi
