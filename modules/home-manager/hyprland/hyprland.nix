@@ -76,7 +76,11 @@ in
       };
       iconTheme = {
         name = "Papirus-Dark";
-        package = pkgs.papirus-icon-theme.override { color = "blue"; };
+        # Papirus is mostly symlinks; these per-symlink fixup hooks take many minutes.
+        package = (pkgs.papirus-icon-theme.override { color = "blue"; }).overrideAttrs {
+          dontCheckForBrokenSymlinks = true;
+          dontRewriteSymlinks = true;
+        };
       };
       gtk3.extraCss = tokyoNight;
       gtk4.theme = null;
